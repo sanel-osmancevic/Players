@@ -1,35 +1,35 @@
 {
  "bias": {
   "pts": -0.01,
-  "reb": 0.04,
+  "reb": 0.01,
   "ast": 0.04
  },
- "c": 1.169,
+ "c": 1.085,
  "raspodela": "normal",
  "w": [
-  0.557,
-  0.054,
-  0.389
+  0.475,
+  0.051,
+  0.475
  ],
- "n": 1648,
+ "n": 1761,
  "n_po_kategoriji": {
-  "Poeni": 815,
-  "Asistencije": 348,
-  "Skokovi": 485
+  "Poeni": 871,
+  "Asistencije": 371,
+  "Skokovi": 519
  },
  "dijagnostika": {
   "logloss_normal": 0.4851,
-  "logloss_nb": 0.5043,
-  "najbolja_sirina": 1.2,
+  "logloss_nb": 0.5008,
+  "najbolja_sirina": 1.1,
   "tezine_sirovo": {
-   "model": 0.6,
+   "model": 0.5,
    "istorija": 0.0,
-   "trziste": 0.4
+   "trziste": 0.5
   },
-  "n_tezine": 1549,
+  "n_tezine": 1662,
   "w_ls_sirovo": 0.8,
-  "n_ls": 534
+  "n_ls": 577
  },
  "w_naucene_bez_trzista": null,
- "w_ls": 0.584
+ "w_ls": 0.595
 }
