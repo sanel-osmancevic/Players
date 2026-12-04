@@ -49,7 +49,8 @@ glavna = lambda kvv, kvm: 1.65 <= kvv <= 2.2 and 1.65 <= kvm <= 2.2
 KV_E, MODEL_E = 1.60, 0.60
 KV_F, MIN_F = (1.40, 2.30), 22
 # 19.11.2026: lista D ugašena (stari model; „više“ na kolima 10-12 41%, −22.5%), stari redovi ostaju za pregled; ostale se prate
-AKTIVNE = 'ABCEFG'
+# 04.12.2026: liste A, B i C ugašene po želji korisnika (prate se samo E, F i G); stari redovi ostaju u proba_lista.json
+AKTIVNE = 'EFG'
 MB_IZNAD_G, MODEL_BEK_G = 0.3, 0.60
 def prolazi_F(smer, kv, kat, minuti):
     return smer == 'manje' and kat == 'Poeni' and KV_F[0] <= kv <= KV_F[1] and (minuti or 0) >= MIN_F

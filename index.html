@@ -265,9 +265,6 @@ body{padding:16px;max-width:1100px;margin:0 auto}button,select{font:inherit;colo
   <section class="el-card el-panel" id="proba" role="tabpanel" aria-labelledby="tab-proba" hidden>
     <div class="el-bar" style="margin-bottom:var(--cds-gap-md)">
       <div class="el-seg" id="proba-seg" role="group" aria-label="Probna lista" style="margin:0">
-        <button type="button" data-p="A" aria-pressed="true">A · novi model</button>
-        <button type="button" data-p="B" aria-pressed="false">B · manje uz kvotu</button>
-        <button type="button" data-p="C" aria-pressed="false">C · bez modela</button>
         <button type="button" data-p="E" aria-pressed="false">E · najsigurnije</button>
         <button type="button" data-p="F" aria-pressed="false">F · minutaža</button>
         <button type="button" data-p="G" aria-pressed="false">G · F očišćen</button>
@@ -275,7 +272,7 @@ body{padding:16px;max-width:1100px;margin:0 auto}button,select{font:inherit;colo
       <label for="proba-kolo">Kolo</label>
       <select id="proba-kolo" aria-label="Kolo probne liste"><option value="">Sva kola</option></select>
     </div>
-    <div class="proba-lista" data-p="A">
+    <div class="proba-lista" data-p="A" hidden>
     <p class="el-note">Probna lista A u senci, samo za praćenje (bez uloga, ne utiče na preporuke). Pravilo: Maxbet linija sa obe kvote gde je model 3–15 procentnih poena iznad tržišta (ostale kladionice bez marže), bez uslova vrednosti i istorije, jedna opklada po igraču. Od 07.11.2026. na <b>novom modelu</b>: projekcija se povlači ka medijani tržišta (75% kad je iznad, 25% kad je ispod), pa „više“ skoro ne prolazi. 10. kolo je izračunato unazad novim modelom iz linija pred utakmicu; ranija lista A (stari model) je sada lista D. Profit: ulog 1 po opkladi, Maxbet kvota pred početak.</p>
     <div class="el-stv-kocke" data-draw="proba" data-source="proba"></div>
     <div class="el-scroll"><table class="el-table">
@@ -319,7 +316,7 @@ body{padding:16px;max-width:1100px;margin:0 auto}button,select{font:inherit;colo
       <tbody id="proba6-redovi"></tbody>
     </table></div>
     </div>
-    <div class="proba-lista" data-p="G" hidden>
+    <div class="proba-lista" data-p="G">
     <h3>Probna lista G: F očišćen</h3>
     <p class="el-note">Od 24.11.2026. Pravilo: opklada liste F (poeni „manje“ na glavnoj Maxbet liniji, igrač sa 22+ projektovanih minuta), uz tri filtera. (1) Bez opklada gde je Maxbet linija bar 0.3 poena iznad medijane ostalih kladionica: na kolima 9–13 takve su prolazile 53% (−3%), a kad je Maxbet bio ispod tržišta 66% (+29%), pa je Maxbet brži od ostalih. (2) Bekovi samo kad model daje 60%+ za „manje“ (bekovi 55%, krila i centri 65%). (3) Bez igrača kojima raste uloga zbog izostanka saigrača (kad igrač odigra 5+ minuta više od projekcije, „manje“ prolazi 30%). Na kolima 9–13 unazad (bez filtera uloge): 81 od 126 (64%), +30.5 j. (oko +24% po opkladi), u plusu u svakom kolu. Pravilo je izvedeno iz tih kola, pa je unazad samo prikaz; prava provera počinje od 24.11. Bez uloga, ne utiče na preporuke.</p>
     <div class="el-stv-kocke" data-draw="proba7" data-source="proba"></div>
@@ -976,11 +973,11 @@ dash.draw('proba3',el=>crtajProbu(el,'proba3-redovi','C','Unazad 10. kolo'));
 dash.draw('proba5',el=>crtajProbu(el,'proba5-redovi','E','Unazad 9.–11. kolo'));
 dash.draw('proba6',el=>crtajProbu(el,'proba6-redovi','F','Unazad 9.–12. kolo'));
 dash.draw('proba7',el=>crtajProbu(el,'proba7-redovi','G','Unazad 9.–13. kolo'));
-// izbor probne liste (A/B/C) i kola; pamti se u pregledaču
+// izbor probne liste (E/F/G; A, B i C ugašene 04.12.) i kola; pamti se u pregledaču
 (()=>{const seg=document.getElementById('proba-seg'), sk=document.getElementById('proba-kolo'); if(!seg||!sk)return;
   const izaberi=p=>{seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));document.querySelectorAll('.proba-lista').forEach(x=>x.hidden=x.dataset.p!==p);try{localStorage.setItem('el-proba',p);}catch(e){}};
   seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>izaberi(b.dataset.p)));
-  let p=null;try{p=localStorage.getItem('el-proba');}catch(e){} izaberi(['A','B','C','E','F','G'].includes(p)?p:'A');
+  let p=null;try{p=localStorage.getItem('el-proba');}catch(e){} izaberi(['E','F','G'].includes(p)?p:'G');
   sk.addEventListener('change',()=>['proba','proba2','proba3','proba5','proba6','proba7'].forEach(n=>dash.draw(n)));})();
 // poruke "nema podataka": prikazuje i sakriva onData (pre crteža), i prekidači posle promene
 const msgSet=(id,show)=>document.querySelectorAll('#'+id).forEach(e=>e.hidden=!show);
