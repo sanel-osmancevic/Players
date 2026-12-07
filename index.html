@@ -162,7 +162,8 @@ body{padding:16px;max-width:1100px;margin:0 auto}button,select{font:inherit;colo
   <section class="el-card el-panel" id="preporuke" role="tabpanel" aria-labelledby="tab-preporuke">
     <p class="el-ucinak" id="el-ucred">Izabrano kolo (ili dan): završeno <b data-draw="uc" data-source="ucinak" data-field="zavrseno">—</b> od <b data-draw="uc" data-source="ucinak" data-field="ukupno">—</b> · prošlo <b data-draw="uc" data-source="ucinak" data-field="proslo">—</b> · palo <b data-draw="uc" data-source="ucinak" data-field="palo">—</b> · profit uz ulog 1 po opkladi: <b data-draw="uc" data-source="ucinak" data-field="profit">—</b></p>
     <p class="el-note el-warn" id="el-nopicks" hidden></p>
-    <p class="el-note">Od 19.11.2026. preporuke su presek probnih lista F i E: „poeni manje“ na glavnoj Maxbet liniji za igrače sa 22+ projektovanih minuta koje model istog dana izdvaja i na listi E (60%+ za „manje“ na povišenoj liniji). Na kolima 9–12 ta grupa je prolazila 65% (+24% po kvoti), u plusu u svakom kolu; pravilo je izabrano gledajući ta kola, pa je prava provera od 19.11. Bez igrača sa rizikom uloge i onih kojima raste uloga. Ulog ravan 0.5 j. (0.25 kad je više opklada na isti tim). Šansa 58% je procena za celu grupu, ne za pojedinačnu opkladu.</p>
+    <p class="el-note">Od 04.12.2026. preporuke su cela probna lista G: „poeni manje“ na glavnoj Maxbet liniji za igrače sa 22+ projektovanih minuta, bez opklada gde je Maxbet linija 0.3+ poena iznad ostalih kladionica, bekovi samo kad model daje 60%+, bez igrača kojima raste uloga. Unazad na kolima 9–13 prolazila je 67% (+29% po kvoti), uživo od 24.11. 18 od 23. Ulog ravan 0.5 j. (0.25 kad je više opklada na isti tim). Šansa 60% je procena za celu grupu.</p>
+    <p class="el-note">Do 03.12.2026. preporuke su bile presek probnih lista F i E: „poeni manje“ na glavnoj Maxbet liniji za igrače sa 22+ projektovanih minuta koje model istog dana izdvaja i na listi E (60%+ za „manje“ na povišenoj liniji). Na kolima 9–12 ta grupa je prolazila 65% (+24% po kvoti), u plusu u svakom kolu; pravilo je izabrano gledajući ta kola, pa je prava provera od 19.11. Bez igrača sa rizikom uloge i onih kojima raste uloga. Ulog ravan 0.5 j. (0.25 kad je više opklada na isti tim). Šansa 58% je procena za celu grupu, ne za pojedinačnu opkladu.</p>
     <div class="el-scroll">
       <table class="el-table" id="el-tabpick" data-source="prikaz" data-row-key="kljuc">
         <thead><tr>
@@ -611,7 +612,8 @@ dash.calc('prikaz',{
     const tim=new Map(igraci.map(r=>[r.kolo+'|'+r.igrac,r.tim]));
     const saved=zapamceno.filter(z=>z.igrac);
     const g=new Set(saved.map(z=>z.kolo+'|'+z.utakmica));
-    return [...saved,...preporuke.filter(p=>!g.has(p.kolo+'|'+p.utakmica)).map(p=>({...p,vrsta:'sigurnije',rezultat:null,ishod:null}))].map(x=>({...x,tim:x.tim||tim.get(x.kolo+'|'+x.igrac)||null}));
+    // 04.12.2026: preporuke su samo lista G iz zapamćene liste; stari izbor iz kvota (npr. „više“) više se ne dopunjuje za utakmice bez preporuka
+    return [...saved].map(x=>({...x,tim:x.tim||tim.get(x.kolo+'|'+x.igrac)||null}));
   }
 });
 

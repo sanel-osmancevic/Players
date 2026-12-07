@@ -202,7 +202,7 @@ def kal(p, smer='više'):   # usklađena šansa (kalibracija.py, uči se za „v
     return round(1 / (1 + math.exp(-(KAL['a'] * math.log(p / (1 - p)) + KAL['b']))), 3)
 def red(p):
     d = {k: p.get(k) for k in KS}; d.update(zapamceno=ts, rezultat=None, ishod=None)
-    d['sansa_sirova'] = p.get('sansa'); d['sansa'] = p['sansa'] if p.get('grupa') == preporuke_ef.GRUPA else kal(p['sansa'], p.get('smer'))
+    d['sansa_sirova'] = p.get('sansa'); d['sansa'] = p['sansa'] if p.get('grupa') in preporuke_ef.GRUPE else kal(p['sansa'], p.get('smer'))
     d['vrednost_sirova'] = p.get('vrednost'); d['vrednost'] = round(d['sansa'] * float(p['kvota']) - 1, 3)   # ista šansa koja se prikazuje
     d['kvota_prva'], d['zapamceno_prvo'] = prvi.get((p['kljuc'], p['opklada']), (p['kvota'], ts))
     d['brzo'], d['zaostatak'] = brzo(p)
@@ -256,7 +256,7 @@ if gotove:
 else: K_KAL = 1.0
 IG_TIM = {r['igrac']: r['tim'] for r in citaj('igraci2.json')}
 def ulog(d):
-    if d.get('grupa') == preporuke_ef.GRUPA: return preporuke_ef.ULOG, None, None   # od 19.11.2026: ravan ulog za preporuke iz probnih lista
+    if d.get('grupa') in preporuke_ef.GRUPE: return preporuke_ef.ULOG, None, None   # od 19.11.2026: ravan ulog za preporuke iz probnih lista
     kv, p = float(d['kvota']), 0.5 + K_KAL * (float(d['sansa']) - 0.5)
     pr = p * kv - 1
     if pr <= 0: return 0.0, round(p, 3), round(pr, 3)

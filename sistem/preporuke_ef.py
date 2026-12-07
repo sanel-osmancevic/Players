@@ -6,11 +6,15 @@
 # Iz starih preporuka ostaje: bez igrača sa rizikom uloge (iskljuci) i bez „poeni manje“ kad igraču raste uloga (veca_uloga).
 # Ulog je ravan (ULOG j. po opkladi; osvezi.py), jer šansa pravila nije po opkladi nego za celu grupu.
 # Upis: picks_pet3.json (zamenjuje izlaz t28.js), poziva ga osvezi.py posle proba.py.
+# 04.12.2026 (korisnik: „na preporukama mi prikazuj G listu“): preporuke su sada cela lista G (F bez Maxbet linije 0.3+ iznad
+#   tržišta, bekovi samo uz model 60%+, bez veće uloge). Unazad 9.-13. kolo 73/109 (+29%), uživo od 24.11. do 03.12. 18/23.
+#   Presek E+F je na 14. i 15. kolu bio 26/41; stari redovi zadržavaju grupu 'Probne E+F'.
 import os
 from pomocno import citaj, pisi
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-GRUPA = 'Probne E+F'
-SANSA = 0.58   # za prikaz i CLV: 65% iz kola 9-12 skupljeno ka 50%, jer je pravilo izvedeno iz tih kola
+GRUPA = 'Probna G'
+GRUPE = ('Probne E+F', GRUPA)   # sve grupe preporuka iz probnih lista (ravan ulog, šansa grupe)
+SANSA = 0.60   # za prikaz i CLV: ~67% iz kola 9-13 i uživo skupljeno ka 50%, jer je pravilo izvedeno iz tih kola
 ULOG = 0.5
 
 def napravi(dan=None):
@@ -18,11 +22,10 @@ def napravi(dan=None):
     dan = dan or DAN
     L = [r for r in citaj('proba_lista.json') if r['kolo'] == KOLO and not r.get('unazad') and not r.get('ispala') and not r.get('ishod')
          and str(r['termin']).startswith(dan)]
-    u_E = {r['igrac'] for r in L if r.get('pravilo') == 'E'}
     ig = {r['igrac']: r for r in citaj('igraci2.json') if r.get('kolo') == KOLO}
     out = []
     for r in L:
-        if r.get('pravilo') != 'F' or r['igrac'] not in u_E: continue
+        if r.get('pravilo') != 'G': continue
         p = ig.get(r['igrac'])
         if not p or p.get('status') != 'Igra' or p.get('iskljuci') or p.get('veca_uloga'): continue
         kv = float(r['kvota']); L = float(r['linija'])
