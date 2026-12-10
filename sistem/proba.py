@@ -31,6 +31,9 @@
 #   ostalih), bekovi samo uz model 60%+ za „manje“ (bekovi 55%, +5%; krila i centri 65%, +23%), i bez igrača kojima raste uloga
 #   (veca_uloga; kad igrač odigra 5+ min više od projekcije „manje“ prolazi 30%). Na kolima 9-13 (bt_prolaz.py, 24.11.): 101 opklada
 #   bez filtera uloge, 66%, +28%, plus u 4 od 5 kola. Izvedeno iz tih kola, prava provera od 24.11. Redovi: pravilo='G'.
+# Pravilo H (od 10.12.2026, korisnik: „dodaj H“): isto što i F, ali skokovi „manje“ (glavna Maxbet linija, kvota za „manje“ najbliža
+#   1.85 u opsegu 1.40-2.30, projekcija bar 22 minuta). Unazad na kolima 9-15 (10.12., proba.py --unazad-H): 148/267 (55%), +8.4 j.
+#   (+3% po kvoti), plus u 3 od 7 kola; asistencije po istom pravilu −4%, pa nisu uzete. Prednost je mala, prava provera počinje od 16. kola. Redovi: pravilo='H'.
 # Upotreba: py -X utf8 proba.py   (poziva ga osvezi.py posle preporuka)
 #           py -X utf8 proba.py --unazad-B=10   (jednom: rekonstrukcija pravila B za kolo iz evidencija.json)
 import math, os, re, glob, datetime, unicodedata
@@ -50,10 +53,12 @@ KV_E, MODEL_E = 1.60, 0.60
 KV_F, MIN_F = (1.40, 2.30), 22
 # 19.11.2026: lista D ugašena (stari model; „više“ na kolima 10-12 41%, −22.5%), stari redovi ostaju za pregled; ostale se prate
 # 04.12.2026: liste A, B i C ugašene po želji korisnika (prate se samo E, F i G); stari redovi ostaju u proba_lista.json
-AKTIVNE = 'EFG'
+AKTIVNE = 'EFGH'   # 10.12.2026: dodata H
 MB_IZNAD_G, MODEL_BEK_G = 0.3, 0.60
 def prolazi_F(smer, kv, kat, minuti):
     return smer == 'manje' and kat == 'Poeni' and KV_F[0] <= kv <= KV_F[1] and (minuti or 0) >= MIN_F
+def prolazi_H(smer, kv, kat, minuti):
+    return smer == 'manje' and kat == 'Skokovi' and KV_F[0] <= kv <= KV_F[1] and (minuti or 0) >= MIN_F
 def prolazi_G(smer, kv, kat, minuti, poz, m, L, trz_med, veca=False):
     if not prolazi_F(smer, kv, kat, minuti) or veca: return False
     if trz_med is not None and L - trz_med > MB_IZNAD_G: return False
@@ -69,8 +74,8 @@ def prolazi(pravilo, smer, d, kv, kvv=None, kvm=None):
 # D (od 7.11.2026): isto pravilo kao A, ali na starom modelu (medijana bez povlačenja ka tržištu, polje {k}_med_model);
 #   dosadašnji redovi liste A za 10. kolo su prebačeni u D, a A za 10. kolo je izračunat unazad novim modelom.
 # izbor jedne opklade po igraču: A, B i D najveća razlika model − tržište; C sporedna linija najbliža glavnoj (kvota za „manje“ najbliža 1.90)
-ocena = lambda pravilo, d, kv, m=None: -abs(kv - 1.9) if pravilo == 'C' else m if pravilo == 'E' else -abs(kv - 1.85) if pravilo in 'FG' else d
-BEZ_TRZ = 'FG'   # pravila kojima tržište nije uslov (F ga ne koristi, G samo kad postoji)
+ocena = lambda pravilo, d, kv, m=None: -abs(kv - 1.9) if pravilo == 'C' else m if pravilo == 'E' else -abs(kv - 1.85) if pravilo in 'FGH' else d
+BEZ_TRZ = 'FGH'   # pravila kojima tržište nije uslov (F i H ga ne koriste, G samo kad postoji)
 
 def kandidati(kvote, igraci, pravilo='A'):
     ig = {r['igrac']: r for r in igraci}; najb = {}; oc = {}
@@ -85,7 +90,7 @@ def kandidati(kvote, igraci, pravilo='A'):
         for smer, m, t, kv in (('više', pm, tv, x['kvota_vise']), ('manje', 1 - pm, None if tv is None else 1 - tv, x['kvota_manje'])):
             d = None if t is None else m - t
             o = ocena(pravilo, d, kv, m)
-            ok = (prolazi_F(smer, kv, x['kategorija'], r.get('minuti_proj')) if pravilo in 'FG' else prolazi_E(smer, m, kv, x['kategorija'], r.get('poz')) if pravilo == 'E'
+            ok = (prolazi_H(smer, kv, x['kategorija'], r.get('minuti_proj')) if pravilo == 'H' else prolazi_F(smer, kv, x['kategorija'], r.get('minuti_proj')) if pravilo in 'FG' else prolazi_E(smer, m, kv, x['kategorija'], r.get('poz')) if pravilo == 'E'
                   else prolazi(pravilo, smer, d, kv, x['kvota_vise'], x['kvota_manje']))
             if ok and (x['igrac'] not in najb or o > oc[x['igrac']]):
                 oc[x['igrac']] = o
@@ -141,7 +146,7 @@ def unazad(kolo, P='B'):
     from pomocno import MEDIJANA, medijana_modela
     C = citaj('tezine.json')['c']; lista = citaj(FAJL)
     # B i C: prethodna rekonstrukcija se briše i računa ponovo; A i D: samo dani za koje lista još nema redova (živi redovi ostaju)
-    if P in 'BCEFG': lista = [r for r in lista if not (r.get('pravilo') == P and r['kolo'] == kolo and r.get('unazad'))]
+    if P in 'BCEFGH': lista = [r for r in lista if not (r.get('pravilo') == P and r['kolo'] == kolo and r.get('unazad'))]
     ima_dan = {r['termin'].split()[0] for r in lista if r.get('pravilo', 'A') == P and r['kolo'] == kolo}
     ter = {}
     for r in citaj('zapamceno.json'):
@@ -159,7 +164,7 @@ def unazad(kolo, P='B'):
         for smer, m, t, kv in (('više', pm, tv, e['kvota_vise']), ('manje', 1 - pm, None if tv is None else 1 - tv, e['kvota_manje'])):
           if not kv: continue
           d = None if t is None else m - t; o = ocena(P, d, kv, m)
-          ok = (prolazi_F(smer, kv, e['kategorija'], e.get('minuti_proj')) if P in 'FG' else prolazi_E(smer, m, kv, e['kategorija'], e.get('poz')) if P == 'E'
+          ok = (prolazi_H(smer, kv, e['kategorija'], e.get('minuti_proj')) if P == 'H' else prolazi_F(smer, kv, e['kategorija'], e.get('minuti_proj')) if P in 'FG' else prolazi_E(smer, m, kv, e['kategorija'], e.get('poz')) if P == 'E'
                 else prolazi(P, smer, d, kv, e['kvota_vise'], e['kvota_manje']))
           if ok and (k not in najb or o > oc[k]):
             oc[k] = o
@@ -176,7 +181,7 @@ if __name__ == '__main__':
     a = [x for x in sys.argv if x.startswith('--unazad-')]
     for x in a: unazad(int(x.split('=')[1]), x[len('--unazad-')])
     L = citaj(FAJL) if a else azuriraj()
-    for p in 'ABCDEFG':
+    for p in 'ABCDEFGH':
         M = [r for r in L if r.get('pravilo', 'A') == p and not r.get('ispala')]
         otv = [r for r in M if not r.get('ishod')]; gotove = [r for r in M if r.get('ishod') in ('prošlo', 'palo')]
         pr = sum(r['kvota'] - 1 if r['ishod'] == 'prošlo' else -1 for r in gotove)

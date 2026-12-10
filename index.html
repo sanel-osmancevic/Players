@@ -269,6 +269,7 @@ body{padding:16px;max-width:1100px;margin:0 auto}button,select{font:inherit;colo
         <button type="button" data-p="E" aria-pressed="false">E · najsigurnije</button>
         <button type="button" data-p="F" aria-pressed="false">F · minutaža</button>
         <button type="button" data-p="G" aria-pressed="false">G · F očišćen</button>
+        <button type="button" data-p="H" aria-pressed="false">H · skokovi</button>
       </div>
       <label for="proba-kolo">Kolo</label>
       <select id="proba-kolo" aria-label="Kolo probne liste"><option value="">Sva kola</option></select>
@@ -324,6 +325,15 @@ body{padding:16px;max-width:1100px;margin:0 auto}button,select{font:inherit;colo
     <div class="el-scroll"><table class="el-table">
       <thead><tr><th>Igrač</th><th>Utakmica</th><th>Opklada</th><th class="num">Kvota</th><th class="num">Model</th><th class="num">Tržište</th><th class="num">Razlika</th><th class="num">Rezultat</th><th class="num">Profit</th></tr></thead>
       <tbody id="proba7-redovi"></tbody>
+    </table></div>
+    </div>
+    <div class="proba-lista" data-p="H" hidden>
+    <h3>Probna lista H: skokovi</h3>
+    <p class="el-note">Od 10.12.2026. Pravilo: isto kao lista F, ali za skokove. Samo skokovi „manje“ na glavnoj Maxbet liniji (kvota za „manje“ najbliža 1.85, između 1.40 i 2.30), za igrače kojima model projektuje bar 22 minuta. Ne koristi model ni tržište. Na kolima 9–15 unazad: 148 od 267 (55%), +8.4 j. (oko +3% po opkladi), u plusu samo u 3 od 7 kola; asistencije po istom pravilu su gubile (−4%), pa nisu uzete. Prednost je mala i unazad je samo prikaz; prava provera počinje od 16. kola, a zaključak tek posle stotinak opklada. Bez uloga, ne utiče na preporuke.</p>
+    <div class="el-stv-kocke" data-draw="proba8" data-source="proba"></div>
+    <div class="el-scroll"><table class="el-table">
+      <thead><tr><th>Igrač</th><th>Utakmica</th><th>Opklada</th><th class="num">Kvota</th><th class="num">Model</th><th class="num">Tržište</th><th class="num">Razlika</th><th class="num">Rezultat</th><th class="num">Profit</th></tr></thead>
+      <tbody id="proba8-redovi"></tbody>
     </table></div>
     </div>
   </section>
@@ -975,11 +985,12 @@ dash.draw('proba3',el=>crtajProbu(el,'proba3-redovi','C','Unazad 10. kolo'));
 dash.draw('proba5',el=>crtajProbu(el,'proba5-redovi','E','Unazad 9.–11. kolo'));
 dash.draw('proba6',el=>crtajProbu(el,'proba6-redovi','F','Unazad 9.–12. kolo'));
 dash.draw('proba7',el=>crtajProbu(el,'proba7-redovi','G','Unazad 9.–13. kolo'));
-// izbor probne liste (E/F/G; A, B i C ugašene 04.12.) i kola; pamti se u pregledaču
+dash.draw('proba8',el=>crtajProbu(el,'proba8-redovi','H','Unazad 9.–15. kolo'));
+// izbor probne liste (E/F/G/H; A, B i C ugašene 04.12., H dodata 10.12.) i kola; pamti se u pregledaču
 (()=>{const seg=document.getElementById('proba-seg'), sk=document.getElementById('proba-kolo'); if(!seg||!sk)return;
   const izaberi=p=>{seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));document.querySelectorAll('.proba-lista').forEach(x=>x.hidden=x.dataset.p!==p);try{localStorage.setItem('el-proba',p);}catch(e){}};
   seg.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>izaberi(b.dataset.p)));
-  let p=null;try{p=localStorage.getItem('el-proba');}catch(e){} izaberi(['E','F','G'].includes(p)?p:'G');
+  let p=null;try{p=localStorage.getItem('el-proba');}catch(e){} izaberi(['E','F','G','H'].includes(p)?p:'G');
   sk.addEventListener('change',()=>['proba','proba2','proba3','proba5','proba6','proba7'].forEach(n=>dash.draw(n)));})();
 // poruke "nema podataka": prikazuje i sakriva onData (pre crteža), i prekidači posle promene
 const msgSet=(id,show)=>document.querySelectorAll('#'+id).forEach(e=>e.hidden=!show);
